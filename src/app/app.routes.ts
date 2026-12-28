@@ -121,6 +121,18 @@ export const routes: Routes = [
     },
   },
   {
+    path: "awards-2026",
+    loadComponent: () =>
+      import("./awards-2026/awards-2026.component").then(
+        (m) => m.Awards2026Component,
+      ),
+    data: {
+      animation: "Awards2026Page",
+      order: 8,
+      transitionType: "bottom-to-top",
+    },
+  },
+  {
     path: "stories",
     loadChildren: () =>
       import("./stories/stories.routes").then((m) => m.STORIES_ROUTES),

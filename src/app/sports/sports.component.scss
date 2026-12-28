@@ -37,6 +37,41 @@
   }
 }
 
+.awards-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(243, 200, 92, .28);
+  border-radius: 14px;
+  color: #f5f5f7;
+  text-decoration: none;
+  background: radial-gradient(circle at 82% 0%, rgba(243, 200, 92, .2), transparent 30%), radial-gradient(circle at 18% 100%, rgba(91, 119, 192, .16), transparent 34%), linear-gradient(100deg, #15161c, #201d15);
+  transition: border-color 180ms ease, transform 180ms ease;
+
+  &:hover { color: #fff; border-color: rgba(243, 200, 92, .62); transform: translateY(-1px); text-decoration: none; }
+}
+
+.awards-banner-copy { display: grid; gap: 4px; flex: 1; min-width: 0;
+  small { color: #c7b57f; font: 600 .62rem/1.4 'Geist Mono', monospace; letter-spacing: .14em; }
+  strong { font-size: 1rem; letter-spacing: -.02em; }
+  span { color: rgba(255,255,255,.62); font-size: .75rem; line-height: 1.4; }
+}
+
+.awards-banner-visual { display: flex; align-items: center; flex: 0 0 auto; padding-left: 8px;
+  img { width: 44px; height: 60px; margin-left: -9px; border: 2px solid #1b1b1f; border-radius: 9px; object-fit: cover; object-position: 50% 24%; box-shadow: 0 6px 16px rgba(0,0,0,.28); transform: rotate(-5deg); }
+  img:first-child { object-position: 58% 24%; }
+  img:nth-child(2) { transform: translateY(-4px) rotate(2deg); }
+  img:nth-child(3) { transform: translateY(3px) rotate(5deg); }
+  img:nth-child(4) { transform: translateY(-2px) rotate(9deg); }
+}
+
+.awards-banner-cta { display: inline-flex; align-items: center; gap: 3px; color: #f3c85c; flex-shrink: 0; font-size: .75rem; font-weight: 650; white-space: nowrap;
+  mat-icon { width: 16px; height: 16px; font-size: 16px; }
+}
+
 .loading-state {
   min-height: 55vh;
   display: flex;
@@ -349,4 +384,15 @@
     width: 56px;
     height: 56px;
   }
+}
+
+@media (max-width: 480px) {
+  .awards-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; padding: 13px; }
+  .awards-banner-visual { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(2, 35px); gap: 4px; padding-left: 0;
+    img { width: 35px; height: 43px; margin-left: 0; border-width: 1px; border-radius: 5px; }
+    img:nth-child(n) { transform: none; }
+  }
+  .awards-banner-copy strong { font-size: .92rem; }
+  .awards-banner-copy span { font-size: .7rem; }
+  .awards-banner-cta { grid-column: 1; justify-self: start; font-size: .7rem; }
 }

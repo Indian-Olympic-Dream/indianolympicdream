@@ -1,0 +1,266 @@
+<main class="awards-shell">
+  @if (ballotStage === 'picking') {
+  <section class="awards-hero" aria-labelledby="awards-title">
+    <div class="hero-copy">
+      <p class="eyebrow">IOD SPORTS AWARDS 2026</p>
+      <h1 id="awards-title">A Season Worth <em>Remembering.</em></h1>
+      <p class="hero-intro">India’s Olympic athletes gave us a year of firsts, fights and unforgettable finishes. Meet
+        the shortlist and choose the performances you want to celebrate.</p>
+      <div class="hero-actions"><a class="primary-action" href="#ballot" (click)="jumpToElement($event, 'ballot')">Start
+          voting <span aria-hidden="true">↓</span></a><a class="secondary-action" href="#categories"
+          (click)="jumpToElement($event, 'categories')">Explore the shortlist</a></div>
+      <div class="hero-facts" aria-label="Awards facts"><span><strong>{{ categories.length }}</strong>
+          categories</span><span><strong>{{ entryCount }}</strong> entries</span><span><strong>{{ athleteCount
+            }}</strong> athletes</span></div>
+    </div>
+    <div class="hero-collage" aria-label="Featured athletes by sport">
+      <div class="hero-mosaic">
+        @for (athlete of heroAthletes; track athlete.name; let index = $index) {
+        <figure class="hero-athlete" [style.--portrait-index]="index">
+          <img [src]="portraitFor(athlete.name)" [alt]="athlete.name"
+            [style.object-position]="portraitPosition(athlete.name)" (error)="handleImageError($event)">
+          <div class="hero-athlete-shade"></div>
+          <figcaption><strong>{{ athlete.name }}</strong><small>{{ athlete.sport }}</small></figcaption>
+        </figure>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="category-carousel" id="categories" aria-labelledby="category-carousel-title">
+    <div class="carousel-heading">
+      <div>
+        <p class="eyebrow">The shortlist</p>
+        <h2 id="category-carousel-title">Ten categories. One season.</h2>
+      </div>
+      <div class="carousel-tools"><span>Swipe or use the arrows</span><button type="button"
+          aria-label="Previous categories" (click)="scrollCategoryCarousel('left')">←</button><button type="button"
+          aria-label="Next categories" (click)="scrollCategoryCarousel('right')">→</button></div>
+    </div>
+    <div class="carousel-track" id="category-track">
+      @for (category of categories; track category.id; let index = $index) {
+      <a class="category-slide" [attr.href]="'/awards-2026#category-' + category.id"
+        (click)="jumpToCategory($event, category.id)"
+        [style.--slide-image]="'url(' + portraitFor(category.nominees[0]) + ')'">
+        <div class="slide-overlay"></div>
+        <div class="slide-top"><span>{{ (index + 1).toString().padStart(2, '0') }}</span><small>{{
+            category.nominees.length }} NOMINEES</small></div><strong>{{ shortCategoryName(category.name)
+          }}</strong><span class="slide-arrow" aria-hidden="true">↗</span>
+      </a>
+      }
+    </div>
+  </section>
+
+  <section class="ballot-toolbar" id="ballot" aria-label="Your ballot">
+    <p class="eyebrow toolbar-title">Your ballot</p>
+    <nav class="toolbar-categories" aria-label="Jump to award category">
+      <div class="toolbar-category-links">
+        @for (category of categories; track category.id) {
+        @let label = shortCategoryName(category.name);
+        @let chosen = !!selectedChoices[category.id];
+        <a class="toolbar-category-link" [class.chosen]="chosen" [attr.href]="'/awards-2026#category-' + category.id"
+          [attr.title]="label" [attr.aria-label]="label + (chosen ? ', choice made' : '')"
+          (click)="jumpToCategory($event, category.id)">
+          @if (category.toolbarLabel) {
+          <span aria-hidden="true">{{ category.toolbarLabel }}</span>
+          } @else if (category.pictogram) {
+          <img [src]="'assets/images/pictograms/' + category.pictogram + '.svg'" alt="">
+          }
+        </a>
+        }
+      </div>
+    </nav>
+    <div class="progress-card" aria-live="polite">
+      <div><strong>{{ selectedCount }}<span>/{{ categories.length }}</span></strong><small>categories chosen</small>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span
+          [style.width.%]="selectedCount * 100 / categories.length"></span></div>
+    </div>
+  </section>
+
+  <form class="ballot-form" (ngSubmit)="submitBallot()" #ballotForm="ngForm">
+    <div class="category-grid">
+      @for (category of categories; track category.id; let index = $index) {
+      <section class="category-section" [id]="'category-' + category.id"
+        [attr.aria-labelledby]="'heading-' + category.id" tabindex="-1">
+        <header class="category-heading" [id]="'heading-' + category.id">
+          <div class="category-index"><span>{{ (index + 1).toString().padStart(2, '0') }}</span></div>
+          @if (category.pictogram) { <span class="category-pictogram"><img
+              [src]="'assets/images/pictograms/' + category.pictogram + '.svg'" alt="" /></span> }
+          <div class="category-title">
+            <p class="eyebrow">IOD Best</p>
+            <h2>{{ category.name.replace('IOD Best ', '') }}</h2>
+            <p>{{ category.descriptor }}</p>
+          </div>
+          <span class="category-count">{{ category.nominees.length }} athletes</span>
+        </header>
+
+        <div class="nominee-swipe-guide">
+          <p><span aria-hidden="true">↔</span> Swipe left or right for more nominees</p>
+          <div class="switcher-dots" aria-hidden="true">
+            @for (nominee of category.nominees; track nominee; let nomineeIndex = $index) {
+            <span [class.active]="activeNomineeIndex(category.id) === nomineeIndex"></span>
+            }
+          </div>
+        </div>
+
+        <div class="nominees" (touchstart)="startNomineeSwipe($event)"
+          (touchend)="endNomineeSwipe($event, category.id)">
+          <div class="nominee-switcher" role="group" aria-label="Browse nominees">
+            <button type="button" class="switcher-button previous" (click)="cycleNominee(category.id, -1)"
+              [attr.aria-label]="'Previous nominee in ' + category.name"></button>
+            <button type="button" class="switcher-button" (click)="cycleNominee(category.id, 1)"
+              [attr.aria-label]="'Next nominee in ' + category.name"></button>
+          </div>
+          @for (nominee of category.nominees; track nominee; let nomineeIndex = $index) {
+          @let season = nomineeStats[nominee];
+          <article class="nominee-card" [class.selected]="selectedChoices[category.id] === nominee"
+            [class.mobile-active]="activeNomineeIndex(category.id) === nomineeIndex">
+            <div class="nominee-photo-wrap">
+              <img class="nominee-photo" [src]="portraitFor(nominee)" [alt]="season.displayName ?? nominee"
+                [style.object-position]="portraitPosition(nominee)" (error)="handleImageError($event)" loading="lazy" />
+              <div class="photo-shade"></div>
+              @if (selectedChoices[category.id] === nominee) { <span class="athlete-kicker">YOUR PICK</span> }
+              <div class="photo-caption">
+                <h3>{{ season.displayName ?? nominee }}</h3>
+                <p>{{ season.headline }}</p>
+              </div>
+            </div>
+            <div class="nominee-body">
+              <dl class="season-results" aria-label="Key season results">
+                @for (result of season.results; track result.label) {
+                <div class="season-result">
+                  <dt>{{ result.label }}</dt>
+                  <dd>{{ result.value }}</dd>
+                </div>
+                }
+              </dl>
+              <p class="season-arc">{{ seasonArcFor(category.id, nominee) }}</p>
+              <div class="nominee-actions">
+                <label class="vote-control">
+                  <input type="radio" [name]="category.id" [value]="nominee"
+                    [attr.aria-label]="'Vote for ' + (season.displayName ?? nominee) + ' in ' + shortCategoryName(category.name)"
+                    [checked]="selectedChoices[category.id] === nominee" (change)="select(category.id, nominee)">
+                  <span class="vote-dot" aria-hidden="true"></span>
+                  <strong>{{ selectedChoices[category.id] === nominee ? 'Selected' : 'Vote' }}</strong>
+                </label>
+                @if (clipsByAthlete.get(nominee); as clips) {
+                <button type="button" class="clip-button" aria-haspopup="dialog" (click)="openClips(nominee)"
+                  [attr.aria-label]="'Watch ' + clips.length + (clips.length === 1 ? ' video featuring ' : ' videos featuring ') + (season.displayName ?? nominee)">
+                  <span class="clip-play" aria-hidden="true">▶</span>
+                  <span>{{ clips.length }} {{ clips.length === 1 ? 'video' : 'videos' }}</span>
+                </button>
+                }
+              </div>
+            </div>
+          </article>
+          }
+        </div>
+      </section>
+      }
+    </div>
+
+    <section class="submit-panel" aria-labelledby="submit-heading">
+      <div class="submit-copy">
+        <p class="eyebrow">The final call</p>
+        <h2 id="submit-heading">Make your vote count</h2>
+        <p>We’ll email you a link to confirm your picks. Each verified email can count one ballot.</p>
+      </div>
+      <div class="submit-fields">
+        <label>Email address<input name="email" [(ngModel)]="ballotEmail" type="email" required maxlength="254"
+            autocomplete="email" placeholder="you@example.com"></label>
+        <button class="submit-button" type="submit" [disabled]="submitting || !ballotForm.valid">{{ submitting ?
+          'Sending your link…' : 'Send confirmation link' }} <span aria-hidden="true">→</span></button>
+        @if (notice) { <p class="notice" [class.error]="noticeKind === 'error'" role="status">{{ notice }}</p> }
+      </div>
+    </section>
+  </form>
+  } @else {
+  <section class="success-panel" id="ballot-status" aria-labelledby="ballot-status-heading">
+    <p class="eyebrow">IOD Sports Awards 2026</p>
+    @switch (ballotStage) {
+    @case ('pending') {
+    <h1 id="ballot-status-heading" tabindex="-1">Check your email</h1>
+    <p>We sent a confirmation link to <strong>{{ ballotEmail }}</strong>. Open it within 24 hours to make your vote
+      count.</p>
+    <div class="status-actions">
+      <button class="secondary-action" type="button" (click)="submitBallot()" [disabled]="submitting">{{ submitting ?
+        'Sending…' : 'Send another link' }}</button>
+      <button class="secondary-action" type="button" (click)="returnToBallot()" [disabled]="submitting">Back to
+        ballot</button>
+    </div>
+    }
+    @case ('confirming') {
+    <h1 id="ballot-status-heading" tabindex="-1">Confirm your ballot</h1>
+    <p>Your picks are saved. Confirm them to count your vote in the IOD Sports Awards.</p>
+    <div class="status-actions">
+      @if (confirmationUnavailable) {
+      <button class="secondary-action" type="button" (click)="returnToBallot()">Back to ballot</button>
+      } @else {
+      <button class="primary-action" type="button" (click)="confirmVote()" [disabled]="submitting">{{ submitting ?
+        'Confirming…' : 'Confirm my vote' }}</button>
+      }
+    </div>
+    }
+    @case ('confirmed') {
+    <h1 id="ballot-status-heading" tabindex="-1">Your vote is in</h1>
+    <p>Your ballot has been counted. Follow the review shows and join us for the awards finale in January.</p>
+    <a class="secondary-action" routerLink="/originals">Watch IOD Originals</a>
+    }
+    }
+    @if (notice) { <p class="notice" [class.error]="noticeKind === 'error'" role="status">{{ notice }}</p> }
+  </section>
+  }
+</main>
+
+<dialog #clipsDialog class="clips-dialog" aria-labelledby="clips-heading clips-catalogue-heading"
+  (click)="closeClips($event)">
+  <button class="clips-close" type="button" autofocus aria-label="Close video coverage"
+    (click)="closeClips()">×</button>
+  @if (activeCoverage; as coverage) {
+  @let season = nomineeStats[coverage.nominee];
+  <div class="clips-layout">
+    <header class="clips-athlete">
+      <img [src]="portraitFor(coverage.nominee)" [style.object-position]="portraitPosition(coverage.nominee)" alt=""
+        (error)="handleImageError($event)">
+      <div class="clips-athlete-copy">
+        <p class="eyebrow">IOD Sports Awards · 2026</p>
+        <h2 id="clips-heading">{{ season.displayName ?? coverage.nominee }}</h2>
+        <p class="clips-achievement">{{ season.headline }}</p>
+      </div>
+    </header>
+    <div class="clips-catalogue">
+      <div class="clips-catalogue-header">
+        <h3 id="clips-catalogue-heading">Video coverage</h3>
+        <span>{{ coverage.count }} {{ coverage.count === 1 ? 'video' : 'videos' }}</span>
+      </div>
+      <div #clipsScroll class="clips-scroll">
+        @for (group of coverage.groups; track group.title) {
+        <div class="clips-group">
+          @if (coverage.groups.length > 1) { <h4>{{ group.title }}</h4> }
+          <ul class="clips-list">
+            @for (clip of group.clips; track clip.id) {
+            <li>
+              <a [href]="clipUrl(clip)" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="'Watch ' + clip.title + ' on YouTube'">
+                <span class="clip-play" aria-hidden="true">▶</span>
+                <span class="clip-details">
+                  <strong>{{ clip.title }}</strong>
+                  @if (clip.kind !== 'short' || coverage.groups.length === 1) {
+                  <small>{{ clipFormats[clip.kind] }}{{ clip.publisher ? ' · ' + clip.publisher : '' }}</small>
+                  } @else if (clip.publisher) {
+                  <small>{{ clip.publisher }}</small>
+                  }
+                </span>
+                <span class="clip-external" aria-hidden="true"><span>YouTube</span> ↗</span>
+              </a>
+            </li>
+            }
+          </ul>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</dialog>
