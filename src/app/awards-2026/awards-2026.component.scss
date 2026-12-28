@@ -94,6 +94,10 @@ img { display: block; }
 .primary-action span { margin-left: 9px; font-size: 1rem; }
 .secondary-action { border: 1px solid rgba(255, 255, 255, .2); color: $cream; background: rgba(255, 255, 255, .045); }
 .secondary-action:hover { border-color: $gold; background: rgba($gold, .1); transform: translateY(-2px); }
+.share-action { gap: 8px; border-color: rgba($gold, .48); color: $gold; font-family: inherit; cursor: pointer; }
+.share-action svg { width: 17px; height: 17px; }
+.share-link { margin-top: 12px; color: $cream; font-size: .82rem; overflow-wrap: anywhere; }
+.share-link a { color: $gold; }
 
 .hero-facts { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 30px; color: #898b95; font: 600 .6rem/1.2 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
 .hero-facts span { display: flex; align-items: baseline; gap: 7px; }
@@ -351,6 +355,13 @@ img { display: block; }
 .status-actions button { font-family: inherit; cursor: pointer; }
 .status-actions .primary-action { border: 0; }
 .status-actions button:disabled { cursor: wait; opacity: .6; }
+.review-shows { display: grid; max-width: 680px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 auto 24px; text-align: left; }
+.review-show { display: grid; grid-template-rows: auto auto 1fr auto; gap: 7px; padding: 18px; border: 1px solid $line; border-radius: 10px; color: $cream; background: #1c1d25; text-decoration: none; }
+.review-show:hover, .review-show:focus-visible { border-color: $gold; }
+.review-show time { color: $gold; font: 600 .69rem/1.4 'Geist Mono', monospace; }
+.review-show strong { font-size: 1.03rem; letter-spacing: -.025em; }
+.review-show-sports { color: #cbcbd0; font-size: .8rem; line-height: 1.4; }
+.review-show-watch { display: flex; align-items: center; gap: 8px; margin-top: 5px; color: $gold; font-size: .77rem; font-weight: 650; }
 
 @media (max-width: 980px) {
   .awards-hero { grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 28px; }
@@ -446,6 +457,7 @@ img { display: block; }
 }
 
 @media (max-width: 430px) {
+  .review-shows { grid-template-columns: minmax(0, 1fr); }
   .category-pictogram { display: none; }
   .nominees { --nominee-photo-height: clamp(228px, 67vw, 278px); }
 }
