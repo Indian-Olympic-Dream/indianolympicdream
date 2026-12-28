@@ -8,11 +8,12 @@ The final ballot has **10 categories, 55 entries and 46 athletes**. Esha Singh a
 
 Fans submit their ten choices and an email address. The worker saves the choices in `pending_ballots` and sends a 24-hour link to the IOD Awards page. Opening the link shows **Confirm my vote**. Only pressing that button records the ballot in `verified_votes`. The database counts one ballot per normalized email address, including when two confirmation requests arrive together.
 
-Use `verified_votes` to determine the official winners. `votes` contains any older submissions made before email confirmation and is retained for reference. Those voters can submit and confirm a ballot under the published rules.
+Use `verified_votes` to determine the official winners. The query excludes the internal production test ballot recorded at `2026-12-28T13:23:27.935Z`. The test row remains available for audit. `votes` contains any older submissions made before email confirmation and is retained for reference. Those voters can submit and confirm a ballot under the published rules.
 
 ```sql
 SELECT pick.key AS category, pick.value AS nominee, COUNT(*) AS ballots
 FROM verified_votes AS vote, json_each(vote.choices_json) AS pick
+WHERE vote.voter_hash <> 'dce66354f1cace09b0488b441d0391d77f9cf413edacde9096358fbab5cedeab'
 GROUP BY pick.key, pick.value
 ORDER BY category, ballots DESC, nominee;
 ```
@@ -25,7 +26,7 @@ ORDER BY category, ballots DESC, nominee;
 4. **Deploy the exact tested Angular build to the Pi frontend.** Follow `deploy/PRODUCTION_PI_RUNBOOK.md`. The deploy script pulls from a Git source checkout and cleans that checkout, so use the dedicated release checkout and verify its commit before deploying. Use the updated script that supplies `index.csr.html` for Pi nginx from the current browser-only Angular build’s `index.html`. The production workflow in `.github/workflows/deploy.yml` is commented out. Keep the previous frontend artifact available for rollback.
 5. **Check the public experience before promoting the link.** In a clean browser, follow the Sports home banner and load `/awards-2026` directly. Check the categories, portraits, and mobile navigation. With an authorized team inbox and a test database or a documented smoke-ballot cleanup plan, check that a real email arrives, opening the link leaves the tally at zero, and clicking **Confirm my vote** adds exactly one row. Repeat the click and check the count again. After the voting window, remove expired pending ballot rows and old email rate-limit rows according to the awards data retention plan.
 
-Read-only live probes on 27 December found a healthy worker with the old 54-entry roster. The iodsports.com URL returned the existing Angular app shell. An HTTP 200 at that URL on its own does not prove the Angular Awards route has been released.
+The launch check verified the 55-entry production roster, the live home banner and the Awards route. The internal test confirmed that opening the emailed link leaves the tally unchanged and confirming twice records one verified ballot. Its vote is excluded above.
 
 ## Local preflight
 
