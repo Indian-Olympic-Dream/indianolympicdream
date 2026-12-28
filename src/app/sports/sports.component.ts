@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin } from 'rxjs';
+import { awardsPortraitUrl } from '../awards-2026/awards-2026-portraits';
 import { OlympicParticipation, PayloadService, Sport } from '../services/payload.service';
 import {
   IndiaTier,
@@ -69,6 +70,13 @@ interface SportAthleteRow {
   styleUrl: './sports.component.scss'
 })
 export class SportsComponent implements OnInit {
+  readonly awardsBannerPortraits = [
+    'p-v-sindhu.webp',
+    'manisha-bhanwala.webp',
+    'esha-singh.webp',
+    'kumkum-mohod.webp',
+  ].map(awardsPortraitUrl);
+
   private payload = inject(PayloadService);
 
   loading = signal(true);

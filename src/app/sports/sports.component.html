@@ -4,6 +4,16 @@
     <p>Celebrating 124 Year journey of grit, grind and glory (1900 - 2024)</p>
   </header>
 
+  <a class="awards-banner" routerLink="/awards-2026">
+    <span class="awards-banner-copy"><small>IOD SPORTS AWARDS · 2026</small><strong>Vote for the season’s standouts.</strong><span>Ten categories. One fan ballot.</span></span>
+    <span class="awards-banner-visual" aria-hidden="true">
+      @for (portrait of awardsBannerPortraits; track portrait) {
+        <img [src]="portrait" alt="" decoding="async">
+      }
+    </span>
+    <span class="awards-banner-cta">Open ballot <mat-icon>arrow_forward</mat-icon></span>
+  </a>
+
   @if (loading()) {
     <div class="loading-state">
       <mat-spinner diameter="48"></mat-spinner>
