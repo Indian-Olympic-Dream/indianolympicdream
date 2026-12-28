@@ -1,6 +1,8 @@
 import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, viewChild } from "@angular/core";
+import { Clipboard } from "@angular/cdk/clipboard";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { ActivatedRoute } from "@angular/router";
 import { environment } from "../../environments/environment";
 import { AWARDS_CLIPS_BY_ATHLETE, AwardsClip, awardsClipUrl } from "./awards-2026-clips";
 import { awardsPortraitUrl } from "./awards-2026-portraits";
@@ -29,7 +31,7 @@ interface AthleteCoverage {
 @Component({
   selector: "app-awards-2026",
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   templateUrl: "./awards-2026.component.html",
   styleUrls: ["./awards-2026.component.scss"],
 })
@@ -41,6 +43,26 @@ export class Awards2026Component {
   readonly nomineeStats = AWARDS_2026_STATS;
   readonly mobileNomineeIndexes: Record<string, number> = {};
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly clipboard = inject(Clipboard);
+  private readonly snackBar = inject(MatSnackBar);
+  readonly awardsUrl = "https://iodsports.com/awards-2026";
+  readonly reviewShows = [
+    {
+      title: "Season Review · Part 1",
+      sports: "Badminton, Shooting, Archery and Weightlifting",
+      startsAt: "2026-12-29T19:30:00+05:30",
+      schedule: "29 Dec · 7:30 PM IST",
+      url: "https://youtube.com/live/-x6xKkpO2Aw",
+    },
+    {
+      title: "Season Review · Part 2",
+      sports: "Athletics, Boxing, Wrestling and the wider year",
+      startsAt: "2026-12-30T19:30:00+05:30",
+      schedule: "30 Dec · 7:30 PM IST",
+      url: "https://youtube.com/live/AhZ5hGSpyZo",
+    },
+  ] as const;
+  showShareLink = false;
   private swipeStart?: Touch;
   private confirmationToken = "";
   readonly clipsByAthlete = AWARDS_CLIPS_BY_ATHLETE;
@@ -107,6 +129,28 @@ export class Awards2026Component {
 
   seasonArcFor(categoryId: string, nominee: string): string {
     return AWARDS_2026_CATEGORY_ARCS[categoryId]?.[nominee] ?? this.nomineeStats[nominee].seasonArc;
+  }
+
+  async shareBallot(): Promise<void> {
+    this.showShareLink = false;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "IOD Sports Awards 2026",
+          text: "Vote for the athletes who defined India’s Olympic sports season.",
+          url: this.awardsUrl,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+
+    if (this.clipboard.copy(this.awardsUrl)) {
+      this.snackBar.open("Ballot link copied", "Close", { duration: 3000 });
+    } else {
+      this.showShareLink = true;
+    }
   }
 
   get selectedCount(): number {
