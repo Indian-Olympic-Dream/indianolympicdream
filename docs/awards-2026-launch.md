@@ -6,7 +6,7 @@ The final ballot has **10 categories, 55 entries and 46 athletes**. Esha Singh a
 
 ## Guest ballot confirmation
 
-Fans submit their ten choices and an email address. The worker saves the choices in `pending_ballots` and sends a 24-hour link to the IOD Awards page. Opening the link shows **Confirm my vote**. Only pressing that button records the ballot in `verified_votes`. The database counts one ballot per normalized email address, including when two confirmation requests arrive together.
+Fans submit one or more choices and an email address. Each category accepts one pick, and fans can skip any category. The worker saves the submitted choices in `pending_ballots` and sends a 24-hour link to the IOD Awards page. Opening the link shows **Confirm my vote**. Only pressing that button records the ballot in `verified_votes`. The database counts one ballot per normalized email address, including when two confirmation requests arrive together.
 
 Use `verified_votes` to determine the official winners. The query excludes the internal production test ballot recorded at `2026-12-28T13:23:27.935Z`. The test row remains available for audit. `votes` contains any older submissions made before email confirmation and is retained for reference. Those voters can submit and confirm a ballot under the published rules.
 

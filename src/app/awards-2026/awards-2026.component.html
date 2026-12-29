@@ -5,7 +5,7 @@
       <p class="eyebrow">IOD SPORTS AWARDS 2026</p>
       <h1 id="awards-title">A Season Worth <em>Remembering.</em></h1>
       <p class="hero-intro">India’s Olympic athletes gave us a year of firsts, fights and unforgettable finishes. Meet
-        the shortlist and choose the performances you want to celebrate.</p>
+        the shortlist and vote in the categories you follow.</p>
       <div class="hero-actions">
         <a class="primary-action" href="#ballot" (click)="jumpToElement($event, 'ballot')">Start voting <span aria-hidden="true">↓</span></a>
         <button class="secondary-action share-action" type="button" (click)="shareBallot()">
@@ -79,11 +79,11 @@
         }
       </div>
     </nav>
-    <div class="progress-card" aria-live="polite">
-      <div><strong>{{ selectedCount }}<span>/{{ categories.length }}</span></strong><small>categories chosen</small>
-      </div>
-      <div class="progress-track" aria-hidden="true"><span
-          [style.width.%]="selectedCount * 100 / categories.length"></span></div>
+    <div class="toolbar-submission">
+      <span class="pick-count" aria-live="polite"><strong>{{ selectedCount }}</strong> {{ selectedCount === 1 ? 'pick' : 'picks' }}</span>
+      @if (selectedCount > 0) {
+      <a class="ballot-continue" href="#submit-ballot" (click)="continueToSubmit($event)">Continue to submit</a>
+      }
     </div>
   </section>
 
@@ -165,20 +165,24 @@
           </article>
           }
         </div>
+        @if (selectedChoices[category.id]) {
+        <button class="clear-choice" type="button" (click)="clearChoice(category.id)"
+          [attr.aria-label]="'Clear pick in ' + shortCategoryName(category.name)">Clear pick</button>
+        }
       </section>
       }
     </div>
 
-    <section class="submit-panel" aria-labelledby="submit-heading">
+    <section class="submit-panel" id="submit-ballot" aria-labelledby="submit-heading">
       <div class="submit-copy">
         <p class="eyebrow">The final call</p>
-        <h2 id="submit-heading">Make your vote count</h2>
-        <p>We’ll email you a link to confirm your picks. Each verified email can count one ballot.</p>
+        <h2 id="submit-heading" tabindex="-1">Make your vote count</h2>
+        <p>Pick at least one nominee. We’ll email you a confirmation link. Each verified email can submit one ballot.</p>
       </div>
       <div class="submit-fields">
         <label>Email address<input name="email" [(ngModel)]="ballotEmail" type="email" required maxlength="254"
             autocomplete="email" placeholder="you@example.com"></label>
-        <button class="submit-button" type="submit" [disabled]="submitting || !ballotForm.valid">{{ submitting ?
+        <button class="submit-button" type="submit" [disabled]="submitting || !ballotForm.valid || !selectedCount">{{ submitting ?
           'Sending your link…' : 'Send confirmation link' }} <span aria-hidden="true">→</span></button>
         @if (notice) { <p class="notice" [class.error]="noticeKind === 'error'" role="status">{{ notice }}</p> }
       </div>

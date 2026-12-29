@@ -163,6 +163,11 @@ export class Awards2026Component {
     this.noticeKind = "";
   }
 
+  clearChoice(categoryId: string): void {
+    delete this.selectedChoices[categoryId];
+    this.showNotice("", "");
+  }
+
   activeNomineeIndex(categoryId: string): number {
     return this.mobileNomineeIndexes[categoryId] || 0;
   }
@@ -224,6 +229,11 @@ export class Awards2026Component {
     this.scrollToAwardElement(elementId);
   }
 
+  continueToSubmit(event: Event): void {
+    this.jumpToElement(event, "submit-ballot");
+    document.getElementById("submit-heading")?.focus({ preventScroll: true });
+  }
+
   private scrollToAwardElement(elementId: string): void {
     const target = document.getElementById(elementId);
     const scrollHost = target?.closest<HTMLElement>(".main-content");
@@ -263,10 +273,8 @@ export class Awards2026Component {
 
   async submitBallot(): Promise<void> {
     if (this.submitting || (this.ballotStage !== "picking" && this.ballotStage !== "pending")) return;
-    const missing = this.categories.find((category) => !this.selectedChoices[category.id]);
-    if (missing) {
-      this.showNotice("Choose one nominee in " + missing.name + " before submitting.", "error");
-      document.getElementById("category-" + missing.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!this.selectedCount) {
+      this.showNotice("Choose at least one nominee before submitting.", "error");
       return;
     }
     const email = this.ballotEmail.trim();
